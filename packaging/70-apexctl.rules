@@ -1,0 +1,7 @@
+# Apex Pro TKL 2023 et Gen 3 filaires : accès à l'interface de commande (n°1) pour la session ouverte.
+# Elle donne aussi la pression des touches, donc de quoi deviner la frappe : elle n'est ouverte qu'à
+# l'utilisateur de la session. Les autres interfaces du clavier restent réservées à root.
+# Le préfixe doit rester inférieur à 73 pour que "uaccess" soit pris en compte.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1628", ENV{APEXCTL}="1"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1642", ENV{APEXCTL}="1"
+ENV{APEXCTL}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess"

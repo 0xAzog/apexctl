@@ -1,0 +1,27 @@
+# Active le daemon pour l'utilisateur, à chaque ouverture de session, sans toucher au noyau.
+_start() {
+  systemctl --global enable apexctl.service >/dev/null 2>&1 || true
+  udevadm control --reload-rules 2>/dev/null || true
+  udevadm trigger --action=add --subsystem-match=hidraw 2>/dev/null || true
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    systemctl --user --machine="$SUDO_USER@.host" daemon-reload 2>/dev/null &&
+      systemctl --user --machine="$SUDO_USER@.host" restart apexctl.service 2>/dev/null || true
+  fi
+}
+post_install() {
+  _start
+  echo "apexctl démarre maintenant tout seul à l'ouverture de ta session."
+  echo "Si le clavier n'est pas détecté, débranche-le puis rebranche-le."
+}
+post_upgrade() {
+  _start
+}
+pre_remove() {
+  systemctl --global disable apexctl.service >/dev/null 2>&1 || true
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    systemctl --user --machine="$SUDO_USER@.host" stop apexctl.service 2>/dev/null || true
+  fi
+  if [ -e /etc/udev/rules.d/70-apexctl-macros.rules ]; then
+    /usr/lib/apexctl/macros-access disable || true
+  fi
+}

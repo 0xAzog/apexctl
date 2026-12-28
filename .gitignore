@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+/pkg/
+/src/
+*.pkg.tar.*
+*.tar.gz
+*.bin
+apexctl-rapport.txt
+apexctl-ecran.txt

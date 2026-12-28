@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=apexctl
+GenericName=Réglages du clavier
+Comment=Éclairage, actuation, macros et écran de l'Apex Pro TKL, by Azog
+Exec=apexctl gui
+Icon=apexctl
+Categories=Settings;HardwareSettings;
+Keywords=clavier;keyboard;rgb;oled;steelseries;

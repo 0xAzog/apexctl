@@ -1,0 +1,21 @@
+#!/bin/sh
+# Ouvre ou ferme l'accès nécessaire aux macros : lire la frappe de ce clavier et créer un clavier virtuel.
+# À lancer en root. Tout programme de ta session obtient alors ces deux accès.
+set -eu
+rule=/etc/udev/rules.d/70-apexctl-macros.rules
+case "${1:-}" in
+  enable)
+    cat > "$rule" <<'R'
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1628", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1642", TAG+="uaccess"
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
+R
+    echo uinput > /etc/modules-load.d/apexctl.conf
+    modprobe uinput
+    ;;
+  disable) rm -f "$rule" /etc/modules-load.d/apexctl.conf ;;
+  *) echo "usage : macros-access enable|disable" >&2; exit 2 ;;
+esac
+udevadm control --reload-rules
+udevadm trigger --action=change --subsystem-match=input
+udevadm trigger --action=change --subsystem-match=misc
